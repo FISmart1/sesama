@@ -20,7 +20,13 @@ class DatabaseSeeder extends Seeder
             'name' => 'yusuf',
             'email' => 'yusuf@bansos.com',
             'role' => 'admin', // default user biasa
-            'password' => Hash::make('yusufganteng'),
+            'password' => Hash::make('yusufaja'),
+        ]);
+        User::create([
+            'name' => 'yusuf',
+            'email' => 'yusuf1@bansos.com',
+            'role' => 'user', // default user biasa
+            'password' => Hash::make('yusufaja'),
         ]);
 
 

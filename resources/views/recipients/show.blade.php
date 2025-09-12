@@ -26,10 +26,6 @@
                                 <td>{{ $recipient->child_name }}</td>
                             </tr>
                             <tr>
-                                <td><strong>Nama Orang Tua:</strong></td>
-                                <td>{{ $recipient->parent_name }}</td>
-                            </tr>
-                            <tr>
                                 <td><strong>Nama Ayah:</strong></td>
                                 <td>{{ $recipient->Ayah_name }}</td>
                             </tr>

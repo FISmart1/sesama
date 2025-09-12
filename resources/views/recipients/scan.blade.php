@@ -97,7 +97,7 @@ $(document).ready(function() {
         $('#resultCard').show();
 
         $.ajax({
-            url: 'https://berbagi.smktibazma.com/recipients/verify-qr',
+            url: 'http://127.0.0.1:8000/recipients/verify-qr',
             method: 'POST',
             data: {
                 qr_code: qrCode,

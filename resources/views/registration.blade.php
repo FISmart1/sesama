@@ -93,7 +93,7 @@ Registrasi
 document.getElementById('verifyForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
-    fetch('https://berbagi.smktibazma.com/registration/verify', {
+    fetch('http://127.0.0.1:8000/registration/verify', {
         method: 'POST',
         body: new FormData(this)
     })
@@ -121,7 +121,7 @@ document.getElementById('verifyForm').addEventListener('submit', function(e) {
 document.getElementById('editForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
-    fetch('https://berbagi.smktibazma.com/registration/confirm', {
+    fetch('http://127.0.0.1:8000/registration/confirm', {
         method: 'POST',
         headers: {
             'X-Requested-With': 'XMLHttpRequest'

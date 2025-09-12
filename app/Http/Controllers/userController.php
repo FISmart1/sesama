@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
+
     public function index()
     {
         $totalRecipients = Recipient::count();
@@ -32,9 +33,14 @@ class UserController extends Controller
         ));
     }
 
-    public function list()
+    public function list(Request $request)
     {
-        $recipients = Recipient::paginate(20);
+        $search = $request->input('search');
+
+        $recipients = Recipient::when($search, function ($query, $search) {
+            $query->where('child_name', 'LIKE', "%{$search}%");
+        })->paginate(20);
+
         return view('pemantau.list', compact('recipients'));
     }
 }

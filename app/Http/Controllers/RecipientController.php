@@ -11,6 +11,7 @@ use ZipArchive;
 
 class RecipientController extends Controller
 {
+
     public function index(Request $request)
     {
         $search = $request->input('search');
@@ -68,25 +69,36 @@ class RecipientController extends Controller
 
     public function update(Request $request, Recipient $recipient)
     {
-        $request->validate([
+        // Validasi input
+        $validated = $request->validate([
+            'qr_code' => 'nullable|string',
             'child_name' => 'required|string|max:255',
-            'Ayah_name' => 'required|string|max:255',
-            'Ibu_name' => 'required|string|max:255',
-            'birth_place' => 'required|string|max:255',
-            'birth_date' => 'required|date',
-            'school_level' => 'required|string|max:255',
-            'school_name' => 'required|string|max:255',
-            'address' => 'required|string',
-            'class' => 'required|string|max:255',
-            'shoe_size' => 'required|string|max:10',
-            'shirt_size' => 'required|string|max:10',
+            'Ayah_name' => 'nullable|string|max:255',
+            'Ibu_name' => 'nullable|string|max:255',
+            'birth_place' => 'nullable|string|max:255',
+            'birth_date' => 'nullable|date',
+            'school_level' => 'nullable|string|max:255',
+            'school_name' => 'nullable|string|max:255',
+            'address' => 'nullable|string',
+            'class' => 'nullable|string|max:255',
+            'shoe_size' => 'nullable|string|max:50',
+            'shirt_size' => 'nullable|string|max:50',
+            'uniform_received' => 'boolean',
+            'shoes_received' => 'boolean',
+            'bag_received' => 'boolean',
+            'is_distributed' => 'boolean',
+            'distributed_at' => 'nullable|date',
         ]);
 
-        $recipient->update($request->all());
+        // Update data
+        $recipient->update($validated);
 
-        return redirect()->route('recipients.index')
-            ->with('success', 'Data penerima berhasil diperbarui');
+        // Redirect balik ke daftar
+        return redirect()
+            ->route('recipients.index')
+            ->with('success', 'Data penerima berhasil diperbarui.');
     }
+
 
     public function destroy(Recipient $recipient)
     {
@@ -131,7 +143,7 @@ class RecipientController extends Controller
 
         // QR code
         $qrTempPath = storage_path('app/temp-qr.png');
-        \QrCode::format('png')->size(150)->generate($recipient->qr_code, $qrTempPath);
+        QrCode::format('png')->size(150)->generate($recipient->qr_code, $qrTempPath);
         $qrImg = imagecreatefrompng($qrTempPath);
         imagecopy($image, $qrImg, 100, 60, 0, 0, 150, 150);
         imagedestroy($qrImg);
@@ -187,9 +199,9 @@ class RecipientController extends Controller
         }
 
         $zipFile = storage_path('app/qr_codes_all.zip');
-        $zip = new \ZipArchive;
+        $zip = new ZipArchive;
 
-        if ($zip->open($zipFile, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === TRUE) {
+        if ($zip->open($zipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE) === TRUE) {
             foreach ($recipients as $recipient) {
                 // Buat PNG dengan desain yang sama seperti printQrCode()
                 $width = 350;
@@ -214,7 +226,7 @@ class RecipientController extends Controller
 
                 // QR code sementara
                 $qrTempPath = storage_path('app/temp-qr.png');
-                \QrCode::format('png')->size(150)->generate($recipient->qr_code, $qrTempPath);
+                QrCode::format('png')->size(150)->generate($recipient->qr_code, $qrTempPath);
                 $qrImg = imagecreatefrompng($qrTempPath);
                 imagecopy($image, $qrImg, 100, 60, 0, 0, 150, 150);
                 imagedestroy($qrImg);
@@ -361,23 +373,18 @@ class RecipientController extends Controller
     {
         $totalRecipients = Recipient::count();
         $distributedCount = Recipient::where('is_distributed', true)->count();
-        $pendingCount = $totalRecipients - $distributedCount;
+        $pendingCount = Recipient::where('is_distributed', false)->count();
 
-
-        $recipients = Recipient::orderBy('created_at', 'desc')->get();
-        $distributedRecipients = Recipient::where('is_distributed', true)
-            ->orderBy('distributed_at', 'desc')->get();
-
-        $pdf = Pdf::loadView('recipients.report', compact(
-            'totalRecipients',
-            'distributedCount',
-            'pendingCount',
-            'recipients',
-            'distributedRecipients'
-        ));
-
-        return $pdf->stream('laporan-bansos-pendidikan-' . date('Y-m-d') . '.pdf');
+        return response()->json([
+            'total_recipients' => $totalRecipients,
+            'distributed_count' => $distributedCount,
+            'pending_count' => $pendingCount,
+            'distributed_percentage' => $totalRecipients > 0
+                ? round(($distributedCount / $totalRecipients) * 100, 2)
+                : 0
+        ]);
     }
+
 
     private function generateUniqueQrCode()
     {

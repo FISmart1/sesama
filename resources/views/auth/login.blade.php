@@ -53,14 +53,6 @@
                                 {{ __('Login') }}
                             </button>
                         </div>
-
-                        @if (Route::has('password.request'))
-                            <div class="text-center mt-3">
-                                <a class="btn btn-link" href="{{ route('password.request') }}">
-                                    {{ __('Forgot Your Password?') }}
-                                </a>
-                            </div>
-                        @endif
                     </form>
                 </div>
             </div>
